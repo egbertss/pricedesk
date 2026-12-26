@@ -1,0 +1,17 @@
+# Private: your settings, holdings and judgement
+strategy.local.toml
+overrides/*
+!overrides/EXAMPLE.toml
+
+# Downloaded or generated
+cache/
+history/
+reports/
+
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+strategy.old.toml
+~$*
+.env

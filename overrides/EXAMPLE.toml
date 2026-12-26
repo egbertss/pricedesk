@@ -1,0 +1,21 @@
+# Copy to e.g. NESN.SW.toml to replace Yahoo numbers with your own (annual report, your DCF view).
+# Money is in units of the reporting currency, not millions. Keep only the lines you need.
+
+# debt = 58_000_000_000
+# cash = 6_000_000_000
+# minority = 900_000_000
+# growth_start = 0.025
+# ebit_margin = 0.165
+# beta = 0.75
+# wacc = 0.062
+# terminal_growth = 0.012
+# tax_rate = 0.22
+# capex_pct = 0.05
+# da_pct = 0.035
+# nwc_pct = 0.02
+# margin_long = 0.18
+# capex_long = 0.05
+# kind = "growth"      # steady, growth, unprofitable, dividend, cyclical, bank or property
+# preferred = 1_000_000_000
+# kd = 0.052          # yield on its bonds, if you can look it up
+# debt_maturity = 8

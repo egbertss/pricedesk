@@ -1,0 +1,210 @@
+# The public settings. Change a number, save, run again. No Python needed.
+# Private changes go in strategy.local.toml, which wins over this file and is never uploaded.
+# All rates are decimals (0.05 = 5%).
+
+# ---------------------------------------------------------------------------
+# PRICE AND TREND. The settings you will change most. Everything further down belongs to the DCF.
+# ---------------------------------------------------------------------------
+[trade]
+account = 10_000                # in base currency (example, set yours in strategy.local.toml)
+risk = 0.01                     # share of the account you lose if the stop is hit
+stop_atr = 2.0                  # first stop, in average daily ranges (ATR) below the price
+trail_atr = 3.0                 # trailing stop below the highest price of 22 days
+max_position = 0.20             # never more than this share of the account in one stock
+cost = 0.001                    # cost per trade and per side, used in the strategy tests
+
+[funds]                         # quarterly holdings from the SEC. Name = [CIK number, word that must be in the SEC's name]
+list = [
+  ["Berkshire Hathaway (Buffett)", 1067983, "berkshire"], ["Pershing Square (Ackman)", 1336528, "pershing"],
+  ["Duquesne (Druckenmiller)", 1536411, "duquesne"], ["Appaloosa (Tepper)", 1656456, "appaloosa"],
+  ["Tiger Global", 1167483, "tiger global"], ["Bridgewater", 1350694, "bridgewater"], ["Citadel (Griffin)", 1423053, "citadel"],
+  ["Renaissance (Simons)", 1037389, "renaissance"], ["D. E. Shaw", 1009207, "shaw"], ["Point72 (Cohen)", 1603466, "point72"],
+  ["Two Sigma", 1179392, "two sigma"], ["Millennium", 1273087, "millennium"],
+]
+contact = ""                    # the SEC wants a real e-mail address. Set it with: python price.py email
+
+[investor]
+base_currency = "EUR"
+position_size = 5000        # typical position, in base currency (example, set yours in strategy.local.toml)
+participation = 0.10        # share of daily volume you are willing to be when exiting
+
+# ---------------------------------------------------------------------------
+# HARD RULES. A stock must meet every rule to PASS. Set a rule to false to switch it off.
+# ---------------------------------------------------------------------------
+[rules]
+min_adv = 5_000_000             # average daily traded value, base currency
+max_net_debt_ebitda = 3.5       # not applied to banks, insurers or property
+max_net_debt_ebitda_utilities = 6.0   # regulated networks carry more debt
+min_roic_spread = 0.0           # ROIC minus WACC, not applied to banks, insurers, property or utilities
+min_upside = 0.15               # blended fair value versus price
+max_method_gap = 2.0            # DCF and peer value may differ by this factor at most
+min_score = 60                  # total score out of 100
+require_uptrend = false         # true = price must sit above a rising 200-day average
+
+# ---------------------------------------------------------------------------
+# SCORE. Weights need not add to 100, they are rescaled.
+# ---------------------------------------------------------------------------
+[weights]
+quality = 30
+value = 35
+balance_sheet = 10
+trend = 15
+liquidity = 10
+
+# [worst, best]: worst scores 0, best scores 100, straight line in between.
+[ramps]
+roic_spread = [-0.02, 0.12]
+roe = [0.05, 0.20]              # used for banks, insurers and property
+revenue_cagr = [0.00, 0.10]
+fcf_conversion = [0.50, 1.10]
+margin_change = [-0.03, 0.03]
+upside = [-0.25, 0.35]
+fcf_yield = [0.01, 0.07]
+net_debt_ebitda = [4.0, 0.5]
+interest_cover = [2.0, 12.0]
+adv = [1_000_000, 50_000_000]
+high_low_spread = [0.02, 0.003]
+
+# ---------------------------------------------------------------------------
+# VALUATION
+# ---------------------------------------------------------------------------
+[valuation]
+years = 5
+years_fast = 10                 # longer forecast for fast growers, so growth does not collapse in five years
+fast_growth = 0.10              # starting growth from which years_fast applies
+capex_to_da = 1.15              # heavy capex falls to this multiple of D&A by the last year
+growth_from = "history"         # "history" (past 3 years) or "consensus" (analysts, next year)
+equity_risk_premium = 0.0441    # Damodaran implied ERP, 1 Nov 2026 (secondary source, check his site)
+extra_premium = 0.0             # size or country premium added to the cost of equity
+wacc_floor = 0.06               # stops very low CHF rates producing silly values
+beta_range = [0.6, 2.0]
+max_start_growth = 0.30
+min_start_growth = -0.05
+max_ev_ebitda = 50              # peer multiples above these say nothing (profit near zero) and are left out
+max_pe = 75
+max_pb = 30
+max_ev_sales = 40
+max_growth_fast = 0.60          # cap on starting growth for high growth companies
+target_margin = 0.15            # long-run margin of a loss-making company when its peers give no guide
+cost_of_equity_floor = 0.07
+wacc_step = 0.005
+growth_step = 0.005
+
+# Cost of debt = risk-free rate + spread of the rating that fits the interest cover (EBIT / interest).
+# Damodaran, large non-financial companies, January 2026. Lowest cover, rating, spread.
+[credit]
+maturity = 6                    # average years to maturity, used to price the debt at market value
+max_spread = 0.10
+spreads = [
+  [-100000, "D", 0.19], [0.2, "C", 0.16], [0.65, "CC", 0.1261], [0.8, "CCC", 0.0885], [1.25, "B-", 0.0509], [1.5, "B", 0.0321],
+  [1.75, "B+", 0.0275], [2, "BB", 0.0184], [2.25, "BB+", 0.0138], [2.5, "BBB", 0.0111], [3, "A-", 0.0089], [4.25, "A", 0.0078],
+  [5.5, "A+", 0.0070], [6.5, "AA", 0.0055], [8.5, "AAA", 0.0040],
+]
+
+# Weight of each method by type of company. A missing method passes its weight to the others.
+[methods]
+steady = { dcf = 50, peers = 50 }
+growth = { dcf = 60, peers = 40 }
+unprofitable = { dcf = 50, peers = 50 }
+dividend = { dcf = 30, payout = 20, ddm = 20, peers = 30 }
+cyclical = { dcf = 50, peers = 50 }
+bank = { payout = 50, peers = 50 }
+property = { payout = 50, peers = 50 }
+
+[rates]                         # 10-year government yields, one per REPORTING currency
+as_of = 2026-12-22              # the report warns you when this is over 90 days old
+EUR = 0.0322
+CHF = 0.0057                    # 7 Dec 2026
+GBP = 0.0504
+USD = 0.0501
+
+[terminal_growth]
+EUR = 0.020
+CHF = 0.010
+GBP = 0.020
+USD = 0.025
+
+[scenarios.bear]
+growth = -0.03
+margin = -0.02
+wacc = 0.01
+terminal = -0.005
+
+[scenarios.bull]
+growth = 0.03
+margin = 0.02
+wacc = -0.01
+terminal = 0.005
+
+# Chance of each scenario, for the weighted value
+[probabilities]
+bear = 0.25
+base = 0.50
+bull = 0.25
+
+[simulation]                    # fair value as a range
+runs = 10000
+seed = 7
+growth_margin = 0.5             # growth and margins rise and fall together
+growth_risk = -0.3              # good times lower the cost of capital
+
+[trading_range]                 # where the price may trade
+drift = 0.07                    # yearly return in the middle of the range, not a forecast
+paths = 10000
+test_paths = 1500
+test_step = 5                   # one test every five trading days
+
+[moves]                         # days on which the share moved far more than usual
+threshold = 3.0                 # in standard deviations, after taking out the market
+days = 504                      # how far back to look
+most = 8
+google_news = false             # older headlines from Google News. Its terms allow personal, non-commercial use only, so decide for yourself
+
+# ---------------------------------------------------------------------------
+# LBO (paper exercise on a listed company)
+# ---------------------------------------------------------------------------
+[lbo]
+premium = 0.30
+leverage = 5.5                  # new debt / EBITDA
+spread = 0.045                  # over the risk-free rate of the reporting currency
+fees = 0.025                    # of enterprise value
+max_ev = 100_000_000_000        # no paper LBO above this size, in base currency
+hold_years = 5
+target_irr = 0.20
+# exit_multiple = 10.0          # leave out to exit at today's undisturbed multiple
+
+# ---------------------------------------------------------------------------
+# UNIVERSE: US listings, because free data is complete for them (options, short interest, estimates).
+# European shares also work, without options and shorts. Yahoo tickers: .AS .PA .MI .SW .L .DE
+# ---------------------------------------------------------------------------
+[universe]
+watchlist = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "PLTR", "AMD", "NFLX", "CRM",
+             "JPM", "GS", "V", "BRK-B", "LLY", "UNH", "JNJ", "XOM", "CVX", "CAT", "GE", "ETN", "HD", "COST", "WMT", "KO", "PG", "DIS"]
+
+[peers]
+MSFT = ["GOOGL", "AMZN", "ORCL", "CRM"]
+NVDA = ["AMD", "AVGO", "QCOM", "TXN"]
+ASML = ["AMAT", "LRCX", "KLAC"]
+PLTR = ["NOW", "SNOW", "DDOG", "CRWD"]
+KO = ["PEP", "MNST", "MDLZ", "PG"]
+HD = ["LOW", "WMT", "COST", "TJX"]
+LLY = ["MRK", "ABBV", "PFE", "JNJ"]
+ETN = ["EMR", "ROK", "PH", "AME"]
+"NESN.SW" = ["BN.PA", "ULVR.L", "KO", "PEP", "MDLZ"]
+
+[earnings]
+warn_days = 21                  # flag a report that is this close
+
+[options]
+expiries = 6                    # how many expiry dates to read, nearest first
+
+# The tool reads option chains from US listings. Map a European share to its US listing if that has options.
+[options.us_listing]
+"ASML.AS" = "ASML"
+
+[benchmarks]                    # used for beta and relative strength, first one that loads wins
+europe = ["^STOXX", "EXSA.DE"]
+us = ["^GSPC"]
+
+[data]
+cache_hours = 12
