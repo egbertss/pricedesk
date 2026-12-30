@@ -82,6 +82,7 @@ Citadel does not publish its models. The checklist only uses what is public: its
 | Insiders | SEC Form 4, open-market trades only. Sales under a plan and sales to pay tax are shown apart |
 | Red flags | Withdrawn accounts, late reports, listing warnings, auditor changes, new shares, months of cash left |
 | Size and stop | The stop sits two average daily ranges below the price. The number of shares follows from the most you want to lose |
+| Risk | One-day value at risk and expected shortfall at 95% and 99% from the last five years, next to a normal curve, with maximum drawdown, skewness and kurtosis. The 95% limit is checked against the days that followed |
 | Trading rules | Decided at the close, earned from the next day, 0.1% cost per side, both halves of the period shown |
 | Funds | Quarterly 13F reports at the SEC, matched by company name |
 | Value | Mid-year DCF, dividend discount model, peers, and a WACC at market values |

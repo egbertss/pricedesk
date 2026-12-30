@@ -63,6 +63,8 @@ def do_look(source, cfg, ticker, sec=None, show=True, filings=None):
         print(f"  Setup  {x['name']}: {after}")
     p = a["plan"]
     print(f"  Size   {p['shares']} shares, stop {p['stop']:,.2f}, loss at the stop {p['loss']:,.0f} {a['base']}")
+    x, fall = a["risk"]["rows"][0], a["risk"]["drawdown"]
+    print(f"  Risk   one-day 95% value at risk {x['var']:.1%}, expected shortfall {x['es']:.1%}, maximum drawdown {fall['size']:.0%} ({fall['peak']} to {fall['low']})")
     print()
     for x in a["styles"]:
         misses = x["known"] - x["passed"]

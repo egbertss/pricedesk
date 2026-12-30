@@ -38,6 +38,9 @@ def data(a: dict) -> dict:
         rules=[dict(rule=r["rule"], now=_num(r["now"], 2), growth=_num(r["growth"]), worst=_num(r["worst"]), sharpe=_num(r["sharpe"], 2), inside=_num(r["inside"]), trades=_num(r["trades"], 1),
                     t=_num(r.get("t"), 1), halves=[_num(x, 2) for x in r["halves"]], since=str(r["since"])) for r in a["rules"]],
         funds=a.get("funds"), flags=a["flags"],
+        risk={**{k: _num(a["risk"][k]) for k in ("worst", "skew", "kurt")}, "days": a["risk"]["days"], "since": str(a["risk"]["since"]), "worst_day": str(a["risk"]["worst_day"]), "test": a["risk"]["test"],
+              "rows": [{k: _num(v) for k, v in x.items()} for x in a["risk"]["rows"]],
+              "drawdown": {k: _num(v) if isinstance(v, float) else str(v) for k, v in a["risk"]["drawdown"].items()}},
         insiders=None if not a["insiders"] else dict({k: a["insiders"][k] for k in ("label", "text", "alarms", "until", "planned_sales", "via")}, trades=[{**r, "price": _num(r["price"]), "part": _num(r["part"]), "since": _num(r["since"])} for r in a["insiders"]["trades"]], other=a["insiders"]["other"][:12]))
 
 

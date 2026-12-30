@@ -9,7 +9,7 @@ import pandas as pd
 from desk import moves, ranges
 from desk.data import DataError, MINOR_UNITS, fx, load
 
-from . import insiders, mood, rules, signals, styles
+from . import insiders, mood, risk, rules, signals, styles
 from .source import clean
 
 
@@ -86,6 +86,7 @@ def look(source, ticker: str, cfg: dict, news: bool = True, filings=None, progre
                next_report=ahead[0] if ahead else None, notes=notes, rules=rules.run(d.iloc[-252 * 20 - 253:], cfg["trade"]["cost"]),
                styles=styles.everything(d, bench, weather["up"], company, reports, bond, snap["traded"] * to_base))
     out["insiders"] = inside
+    out["risk"] = risk.measure(d, out["plan"]["value"])
     out["flags"] = styles.flags(company, styles.numbers(company, d, reports) if company else None, snap, to_usd, inside, int((d["Close"] * to_usd < 1)[::-1].cumprod().sum()))
     soon = [x for x in ahead if (date.fromisoformat(x) - date.today()).days <= 7]
     if soon:
